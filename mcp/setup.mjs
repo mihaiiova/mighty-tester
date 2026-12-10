@@ -14,7 +14,7 @@ import { chooseSandbox } from '../agent/tools/toad-sandbox.mjs';
 
 // Toad installs straight from GitHub until it is published to npm. npm fetches
 // the tarball over HTTPS and falls back to an SSH clone for a private repository.
-const SOURCE = 'github:mihaiiova/toad';
+const SOURCE = 'github:mihaiiova/mighty-tester';
 const CLI = join(PACKAGE_ROOT, 'mcp', 'cli.mjs');
 const MIN_NODE = [22, 19];
 const windows = process.platform === 'win32';

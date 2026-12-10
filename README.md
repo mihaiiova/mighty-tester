@@ -1,20 +1,22 @@
-# Toad
+# Mighty Tester
+
+Formerly Toad. The command is still `toad`.
 
 A testing agent for the web apps, command-line programs and HTTP APIs you build.
-You say what should work, in plain words; Toad tests it in a real headless
+You say what should work, in plain words; Mighty Tester tests it in a real headless
 browser or a sandboxed container and returns a verdict (PASS, FAIL or ERROR), a
 report per scenario, and receipts: screenshots for web steps, and a record of
 every command or request (exit code, output, duration) for CLI and API steps.
 
 It is built to be called by your coding agent (Claude Code, Pi, Codex, Cursor
-or any MCP client): the agent hands Toad a test, Toad runs it independently,
+or any MCP client): the agent hands Mighty Tester a test, Mighty Tester runs it independently,
 and the agent gets back evidence instead of its own opinion of its work.
 Tests worth keeping are saved as suites in the project, and `toad run` runs
 them again without a coding agent: before a release, or in CI on every
 deploy.
 
 ```sh
-npm install -g github:mihaiiova/toad && toad setup
+npm install -g github:mihaiiova/mighty-tester && toad setup
 ```
 
 - [Requirements](#requirements)
@@ -37,7 +39,7 @@ npm install -g github:mihaiiova/toad && toad setup
 On Linux without Docker or Podman, CLI tests can use
 [Bubblewrap](https://github.com/containers/bubblewrap) 0.8 or later instead.
 
-**Windows:** Toad's code is written to run there, but it is not verified yet:
+**Windows:** Mighty Tester's code is written to run there, but it is not verified yet:
 stopping a cancelled or timed-out run relies on POSIX process groups, which
 Windows does not have, so testers started in the background can keep running.
 Use WSL until a release says otherwise. Native Windows CI is temporarily
@@ -46,11 +48,11 @@ disabled; Linux and macOS remain required CI checks.
 ## Install
 
 ```sh
-npm install -g github:mihaiiova/toad
+npm install -g github:mihaiiova/mighty-tester
 toad setup
 ```
 
-Toad installs straight from GitHub for now (it is not on npm yet). Add a
+Mighty Tester installs straight from GitHub for now (it is not on npm yet). Add a
 release tag, such as `#v0.8.0`, or `#<commit>` to install that version
 instead of `main`.
 
@@ -69,7 +71,7 @@ instead of `main`.
    image (`node:22-bookworm`, about 1 GB; otherwise it downloads on the first
    CLI test).
 5. Finds Claude Code, Codex and Pi on your machine and offers to register
-   Toad with each.
+   Mighty Tester with each.
 
 `toad setup --yes` accepts every default without asking: it keeps the current
 models (DeepSeek's `deepseek-flash` for both on a new install) and takes each
@@ -89,20 +91,20 @@ toad doctor
 
 ### Choosing models
 
-Toad runs on two models, which can come from different providers:
+Mighty Tester runs on two models, which can come from different providers:
 
 | | Does | Choose |
 |---|---|---|
 | Lead | plans the scenarios and writes the report, a few calls per test | a strong model |
 | Tester | runs each scenario in a browser or shell, in long tool loops, often several at once | a fast, cheaper model; most of the cost is here |
 
-Toad keeps no list of models. When setup runs, it reads two public catalogs:
+Mighty Tester keeps no list of models. When setup runs, it reads two public catalogs:
 [Pi's](https://pi.dev/models), for the models Pi can run, and
 [models.dev](https://models.dev), for release dates, prices and tool support.
 It takes the newest model of each family from the provider's current
 generation, offers the pricier ones for the lead and the cheaper ones for the
-testers, so a model released after your version of Toad is offered without
-updating Toad. Any other model the provider offers is a search away. Without
+testers, so a model released after your version of Mighty Tester is offered without
+updating Mighty Tester. Any other model the provider offers is a search away. Without
 models.dev there are no suggestions, only the search. Without pi.dev, the
 search covers the models bundled with Pi.
 
@@ -121,7 +123,7 @@ projects stay), and asks you to restart your coding agents.
 
 ## Connect your coding agent
 
-`toad setup` registers Toad with the coding agents it finds. To do it by hand,
+`toad setup` registers Mighty Tester with the coding agents it finds. To do it by hand,
 register the command `toad mcp` once; every project uses the same server, and
 each call says which project it is for.
 
@@ -142,18 +144,18 @@ entry in its MCP settings:
 }
 ```
 
-Toad sends progress every 15 seconds while it tests, so clients that reset
+Mighty Tester sends progress every 15 seconds while it tests, so clients that reset
 their timeout on progress wait for long runs. If yours does not, raise its MCP
 tool timeout to 15 minutes or more.
 
-Restart the coding agent, then ask it to *"list the Toad tools"*. You should
+Restart the coding agent, then ask it to *"list the Mighty Tester tools"*. You should
 see `get_toad_guide`, `setup_project`, `run_project_test`,
 `save_suite_from_run`.
 
 The server also gives the agent a guide (the `get_toad_guide` tool and the
 `toad://guide` resource) on how to write good tests and handle credentials.
 Most clients pick it up from the server's instructions; if yours does not,
-tell the agent: *"Call get_toad_guide before using Toad."*
+tell the agent: *"Call get_toad_guide before using Mighty Tester."*
 
 ## Test a project
 
@@ -161,13 +163,13 @@ tell the agent: *"Call get_toad_guide before using Toad."*
 
 In your project, ask your coding agent in plain words, for example:
 
-> Set up Toad in this project, then use it to test the sign-up flow on
+> Set up Mighty Tester in this project, then use it to test the sign-up flow on
 > http://localhost:3000: a new user can register and lands on the dashboard.
 
-> Use Toad to test our CLI: `node dist/cli.js --help` lists every command,
+> Use Mighty Tester to test our CLI: `node dist/cli.js --help` lists every command,
 > and `init` in an empty folder creates `config.json`.
 
-> Use Toad to test the orders API on http://localhost:8080/api against
+> Use Mighty Tester to test the orders API on http://localhost:8080/api against
 > `openapi.yaml`: creating an order returns 201 with its ID, and a request
 > without a token gets 401, never a 500.
 
@@ -175,7 +177,7 @@ The agent calls `setup_project` once, writes a handoff (the target, the goal
 and scenarios with expected outcomes) and calls `run_project_test`. It gets
 back the verdict, each scenario's result, the report and the receipt paths.
 
-To keep a test, ask for a suite: *"Save that as a Toad suite tagged smoke."*
+To keep a test, ask for a suite: *"Save that as a Mighty Tester suite tagged smoke."*
 The agent saves the run as `.toad/suites/<name>.yaml` (with its recordings, if
 any), which you commit and run with `toad run` (see
 [Run tests on every deploy](#run-tests-on-every-deploy)).
@@ -183,18 +185,18 @@ any), which you commit and run with `toad run` (see
 Before you ask:
 
 - **Web apps:** start the app first. The browser runs on your machine, so
-  `localhost` works. Use a test or staging environment: Toad clicks, types
+  `localhost` works. Use a test or staging environment: Mighty Tester clicks, types
   and submits forms.
-- **CLIs:** Toad copies the project into a fresh workspace and runs each
+- **CLIs:** Mighty Tester copies the project into a fresh workspace and runs each
   command in a Linux container; it never changes your files. Build the
   program first, or let the scenario build it. Dependencies installed on a Mac
   or Windows machine may not run in Linux (native modules especially); a
   scenario can run `npm ci` itself.
 - **APIs:** start the API first. Requests run in the same sandbox as CLI
   commands, and each one is recorded with its status, headers and body. In a
-  container, Toad tells the tester to use `host.docker.internal` for a
+  container, Mighty Tester tells the tester to use `host.docker.internal` for a
   `localhost` URL, so the API must listen on `0.0.0.0`, not only
-  `127.0.0.1`. Name your OpenAPI description, if you have one, and Toad checks
+  `127.0.0.1`. Name your OpenAPI description, if you have one, and Mighty Tester checks
   responses against it. Use a test environment: scenarios may create, change
   and delete data.
 
@@ -226,7 +228,7 @@ timeout_minutes: 15
 It holds no secrets; commit it. Pick an `image` with your CLI's runtime, for
 example `python:3.12` or `golang:1.23`.
 
-`setup` (for `cli` and `api`) lists commands Toad itself runs once, in the
+`setup` (for `cli` and `api`) lists commands Mighty Tester itself runs once, in the
 sandbox, before any scenario: installing dependencies, or a tool the tests
 need that is not in `package.json`. Every scenario then starts from a copy of
 the result, and each command is recorded under `receipts/setup/`. If one
@@ -247,16 +249,16 @@ fresh shell. Files installed in the workspace persist, but `export PATH=...`
 explicitly, for example `./node_modules/.bin/pi --version`, or set PATH in
 *each* command that needs it: `PATH="$PWD/node_modules/.bin:$PATH" pi --version`.
 Alternatively, set `cli.path: [node_modules/.bin]` (or `api.path`) in
-`.toad/toad.yaml`, or `target.path` in a handoff or suite. Toad prepends those
+`.toad/toad.yaml`, or `target.path` in a handoff or suite. Mighty Tester prepends those
 workspace-relative directories to PATH for every setup and scenario command,
 in the order given. Handoff values replace project defaults; an empty list
 clears them. Absolute paths, `.` and `..` segments, and PATH separators are
 not allowed. This changes command lookup: configure only trusted directories.
 
-Receipt paths returned by Toad are host paths for the coding agent or person
+Receipt paths returned by Mighty Tester are host paths for the coding agent or person
 reading the results; they are not mounted into the container. Container
 commands should use files in their workspace for intermediate data, not try to
-read a host receipt path. Toad writes command receipts separately.
+read a host receipt path. Mighty Tester writes command receipts separately.
 
 By default a tester that finds a program, package or module missing reports
 it as a missing prerequisite (`ERROR`). A handoff with `"allow_installs": true`
@@ -272,7 +274,7 @@ TOAD_TEST_EMAIL=tester@example.com
 TOAD_TEST_PASSWORD=a-test-password
 ```
 
-Then tell your agent the names, never the values. Toad passes only the names
+Then tell your agent the names, never the values. Mighty Tester passes only the names
 a handoff asks for to that run: the browser types them into the page, or CLI
 commands and API requests read them as `$NAME` (for example an
 `Authorization: Bearer $API_TOKEN` header). `.toad/.gitignore` keeps `.env` and `runs/`
@@ -306,7 +308,7 @@ toad ui                 # http://127.0.0.1:8787, or the next free port
 toad ui --port 9000
 ```
 
-One page shows the runs of every project Toad is set up in, newest first,
+One page shows the runs of every project Mighty Tester is set up in, newest first,
 with a project filter. Open a run to see the scenarios, the report, every
 screenshot and every recorded command. It listens on localhost only.
 
@@ -341,7 +343,7 @@ every deploy.
 ### Run-local recordings
 
 A passing CLI scenario can leave a **recording**: the exact program and
-arguments Toad ran, and the exit-code and stdout assertion that made it pass.
+arguments Mighty Tester ran, and the exit-code and stdout assertion that made it pass.
 The run viewer shows it beside the scenario's plain-language steps. Capture
 never changes the verdict and adds no model calls. API scenarios can also
 record a single structured HTTP request with status and body assertions, and
@@ -363,7 +365,7 @@ A CLI scenario is recorded only when all of these hold:
   the scenario's only receipt.
 
 **What a recording trusts.** The attestation is the tester's word, not a
-mechanical proof, and Toad cannot recognize arbitrary secret values. Program
+mechanical proof, and Mighty Tester cannot recognize arbitrary secret values. Program
 names, arguments and expected stdout are therefore trusted, non-secret test
 data. Do not put a credential, token or other secret in a structured command,
 its arguments or its expected output: a recording stores them as written. This
@@ -444,7 +446,7 @@ preserved exactly. A status whose intent no longer matches is ignored. Status
 publication is atomic and first-writer-wins; incomplete temporary files are not
 read. Finalization and display require a finished run whose workflow completed
 successfully, exactly one matching requested scenario with a PASS result,
-matching intent, and successful validation by a codec built into Toad. The
+matching intent, and successful validation by a codec built into Mighty Tester. The
 scenario may be recorded even if another scenario failed. Codec validation is repeated when the
 viewer reads a recording. Future producer codecs must define executable ordered
 actions, checks, provenance and credential-reference handling, and verify that
@@ -552,7 +554,7 @@ require re-recording. Review assertion weakening (for example `equals` changed
 to `contains`) explicitly: complete-scenario capture remains tester-attested,
 not a proof of semantic equivalence or assertion strength.
 
-Toad reads without writing. The viewer shows current intent, source, safe
+Mighty Tester reads without writing. The viewer shows current intent, source, safe
 supported-edit guidance and recorded/stale/none status. Context changes (intent,
 credentials, installs, setup/PATH) make a valid recording stale and ineligible;
 the scenario may fall back to the agent with an explicit reason. Orphan files
@@ -594,7 +596,7 @@ toad run --url "$PREVIEW_URL"              # test a preview deploy instead of th
 toad run --junit toad.xml --summary toad.md --json
 ```
 
-Each suite is one Toad run, recorded under `.toad/runs/` and shown in
+Each suite is one Mighty Tester run, recorded under `.toad/runs/` and shown in
 `toad ui` like any other. A scenario that does not pass is run once more (a
 new run with only those scenarios; `--retries 0` turns this off,
 `--retries 2` allows two more). A scenario that fails and then passes still **fails this run**. All attempts
@@ -605,7 +607,7 @@ remain visible; an investigation or proposed replacement never erases a failure.
 | `0` | Every scenario passed with complete required evidence |
 | `1` | A scenario failed |
 | `2` | A run errored, timed out, hit the spending limit or was interrupted, so a scenario's result is unknown |
-| `3` | Toad could not start: no model key, invalid suites or options, a write suite without `--allow-writes`, a missing credential |
+| `3` | Mighty Tester could not start: no model key, invalid suites or options, a write suite without `--allow-writes`, a missing credential |
 
 `--junit` writes one test case per scenario, with its attempts, mode, report
 and receipts folder; `--summary` writes markdown for a pull request comment or a
@@ -615,7 +617,7 @@ lists every option.
 ### Replay and healing
 
 A CLI, API or web scenario whose saved recording is valid under the suite as
-it runs today is **replayed**: Toad runs the recorded command or request in a
+it runs today is **replayed**: Mighty Tester runs the recorded command or request in a
 fresh sandbox workspace, or the recorded browser steps in a fresh isolated
 browser, and checks the recorded assertion. No model is
 called, no key is needed, and it costs nothing; a run where every selected
@@ -675,12 +677,12 @@ summary and the run page in `toad ui`:
   `--sandbox` picks the replay's sandbox.
   If an agent fallback is needed and the suite's goal, scenario steps,
   expected result or limitations contain an absolute URL for the original
-  target that conflicts with `--url`, Toad reports `ERROR` rather than ask
+  target that conflicts with `--url`, Mighty Tester reports `ERROR` rather than ask
   the agent to choose between targets. Use target-relative paths in those
   instructions, then retry. This is a guard against conflicting instructions,
   not a network isolation boundary. New reusable web scenarios should say
   “Open `/`, then `/pricing`” instead of embedding a local hostname. Saved
-  steps and expected text are preserved; Toad does not silently rewrite prose.
+  steps and expected text are preserved; Mighty Tester does not silently rewrite prose.
   The structured browser tool resolves relative `goto` paths against the
   effective target and blocks navigation outside its origin/path prefix,
   including clicks and redirects (not subresource requests).
@@ -728,7 +730,7 @@ jobs:
         with:
           node-version: 22
       # Pin a release tag or commit you have reviewed.
-      - run: npm install --global github:mihaiiova/toad#v0.8.0
+      - run: npm install --global github:mihaiiova/mighty-tester#v0.8.0
       - id: toad
         run: echo "version=$(toad --version)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
@@ -773,7 +775,7 @@ that test the same deployment, or run `toad run` once per target.
 
 | Command | |
 |---|---|
-| `toad setup [--yes] [--no-register] [--skip-browser] [--skip-image] [--force]` | Prepare or repair everything Toad needs |
+| `toad setup [--yes] [--no-register] [--skip-browser] [--skip-image] [--force]` | Prepare or repair everything Mighty Tester needs |
 | `toad doctor` | Check the agent, model key, browser, CLI sandbox and coding agents |
 | `toad update` | Install the latest version from GitHub and prepare it |
 | `toad run [options]` | Run the project's saved suites, e.g. in CI (see [Run tests on every deploy](#run-tests-on-every-deploy)) |
@@ -824,7 +826,7 @@ For `"kind": "cli"`, the target is
 only `url` is required, `workdir` (copied into the sandbox, with the spec and
 any request bodies) defaults to the project, and `spec` is relative to it.
 Fields left out of `target`, and the timeout, come from
-`toad.yaml`; the handoff wins where both are set. Without scenarios, Toad
+`toad.yaml`; the handoff wins where both are set. Without scenarios, Mighty Tester
 derives them from the goal.
 
 The result has the report as text and as structured content: `verdict`
@@ -846,7 +848,7 @@ that failed or errored) for your coding agent to run again.
 
 ### Where things live
 
-Toad is installed once; everything about a project stays in that project.
+Mighty Tester is installed once; everything about a project stays in that project.
 
 | Where | What |
 |---|---|
@@ -866,13 +868,13 @@ Environment variables, set where the MCP server is registered:
 | Variable | Default | |
 |---|---|---|
 | The provider's key variable (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, …) | the saved key | The model key; overrides the one `toad setup` saved |
-| `TOAD_MAX_CONCURRENT_RUNS` | `2` | Runs at once across every Toad server on the machine; further calls wait |
+| `TOAD_MAX_CONCURRENT_RUNS` | `2` | Runs at once across every Mighty Tester server on the machine; further calls wait |
 | `TOAD_CLI_SANDBOX` | `auto` | `container`, `bwrap`, `none` (no isolation; only when set), or `auto` (a running container runtime, else Bubblewrap) |
 | `TOAD_CONTAINER_RUNTIME` | first that answers | `docker` or `podman` |
 | `TOAD_CLI_IMAGE` | `node:22-bookworm` | Image for CLI tests when the project does not set one |
 | `TOAD_COMMAND_TIMEOUT_S` | `120` | Time limit for each CLI command |
 | `TOAD_SCENARIO_TTL_DAYS` | `7` | When unused CLI workspaces are removed; `0` keeps them |
-| `TOAD_CONFIG_DIR`, `TOAD_DATA_DIR`, `TOAD_CACHE_DIR`, `TOAD_RUNTIME_DIR` | see above | Move Toad's per-user folders |
+| `TOAD_CONFIG_DIR`, `TOAD_DATA_DIR`, `TOAD_CACHE_DIR`, `TOAD_RUNTIME_DIR` | see above | Move Mighty Tester's per-user folders |
 | `TOAD_AGENT_DIR` | the prepared agent | Use an agent somewhere else |
 
 ### How it is built
@@ -956,11 +958,11 @@ The report is printed when the run ends. Its first line is `Verdict: PASS`,
 `FAIL` or `ERROR`, followed by a `Results:` block with one
 `- PASS | <scenario name>` line per scenario. Pi's exit code says whether the
 run completed, not whether the test passed. There is no time limit or
-cleanup of background testers here; Toad adds those.
+cleanup of background testers here; Mighty Tester adds those.
 
 ## Security and limits
 
-**Toad runs with your permissions.** The agent, its tools and the browser run
+**Mighty Tester runs with your permissions.** The agent, its tools and the browser run
 as your user. Use it on code and sites you trust, with test accounts and
 restricted keys.
 
@@ -987,7 +989,7 @@ user. Use it only on disposable CI runners.
   whole environment to its tools and subprocesses, and other processes of
   your user can read it. A tested program can send credentials over the
   network or write them into its workspace.
-- After the run, Toad removes the per-run file. If a stopped run leaves a
+- After the run, Mighty Tester removes the per-run file. If a stopped run leaves a
   process running (cleanup incomplete), or the server is killed, it stays in the runtime folder's
   `secrets/` and the result names it; remove it once no process can still be
   using it.
@@ -1070,7 +1072,7 @@ reference-failure provenance, budgets and measurement limitations.
 ## Development
 
 ```sh
-git clone https://github.com/mihaiiova/toad.git && cd toad
+git clone https://github.com/mihaiiova/mighty-tester.git && cd mighty-tester
 npm install
 cd agent && ./run          # installs the agent's Pi packages; /login to a provider, then exit
 cd .. && npm link          # `toad` now runs this checkout
@@ -1089,7 +1091,7 @@ edits the model fields of a checkout's agent in the same way.
 `.github/workflows/test.yml` runs tests on Linux and macOS for pull requests
 and pushes to `main`; native Windows CI is currently paused. Installs can come
 from GitHub: `main` is the latest, and published release tags are installable
-and pinnable (for example `github:mihaiiova/toad#v0.8.0`). A version bump alone
+and pinnable (for example `github:mihaiiova/mighty-tester#v0.8.0`). A version bump alone
 is not a published release.
 Release a version with:
 
@@ -1109,10 +1111,10 @@ still installable from GitHub.
 
 ### Explicit before/after-attempt fixtures
 
-**Trusted commands can be destructive.** Toad does not inspect shell text to
+**Trusted commands can be destructive.** Mighty Tester does not inspect shell text to
 decide it is read-only. Sandboxes have networking: a command can change remote
 services, and a copied workspace does not isolate or reset remote state. Use
-only an existing disposable test backend and commands you have reviewed. Toad
+only an existing disposable test backend and commands you have reviewed. Mighty Tester
 does not discover databases, provision resources, reset systems automatically,
 manipulate browser cookies, or keep fixture servers/daemons alive.
 

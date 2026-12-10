@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toad runs</title>
+<title>Mighty Tester runs</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322c55e'/%3E%3Ccircle cx='11' cy='13' r='3' fill='%23fff'/%3E%3Ccircle cx='21' cy='13' r='3' fill='%23fff'/%3E%3Cpath d='M9 20q7 5 14 0' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -269,7 +269,7 @@ h1 { font-size: 22px; line-height: 1.25; margin: 0; letter-spacing: -.015em; }
   <aside class="sidebar" aria-label="Projects">
     <a class="brand" href="#/">
       <span class="logo"><svg viewBox="0 0 32 32" width="18" height="18"><circle cx="11" cy="13" r="3.2" fill="#fff"/><circle cx="21" cy="13" r="3.2" fill="#fff"/><path d="M9 20q7 5 14 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span>
-      Toad <small>v__VERSION__</small>
+      Mighty Tester <small>v__VERSION__</small>
     </a>
     <button class="search-btn" id="open-switcher" type="button">
       <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -442,7 +442,7 @@ function passRate(p) { return p.finished ? `${Math.round(100 * p.passed / p.fini
 
 function homePage() {
   if (!data.projects.length) return topbar([{ label: 'All projects' }]) + `<div class="page"><div class="empty">
-    ${ICON.project}<h2>No projects yet</h2><p>Ask your coding agent to <em>set up Toad in this project and test …</em>,<br>or call <code>setup_project</code>. Runs appear here as they happen.</p></div></div>`;
+    ${ICON.project}<h2>No projects yet</h2><p>Ask your coding agent to <em>set up Mighty Tester in this project and test …</em>,<br>or call <code>setup_project</code>. Runs appear here as they happen.</p></div></div>`;
   const total = data.projects.reduce((n, p) => n + p.runs, 0), active = data.projects.reduce((n, p) => n + p.active, 0);
   const finished = data.projects.reduce((n, p) => n + p.finished, 0), passed = data.projects.reduce((n, p) => n + p.passed, 0);
   return topbar([{ label: 'All projects' }]) + `<div class="page">
@@ -632,7 +632,7 @@ function resultOf(d, name) {
 function rerunText(d, which) {
   const handoff = JSON.parse(JSON.stringify(d.handoff || {}));
   if (which && handoff.request?.scenarios) handoff.request.scenarios = handoff.request.scenarios.filter(s => which.includes(s.name));
-  return `Run this Toad handoff again with run_project_test.\n\n${JSON.stringify({ project_path: d.projectPath, handoff }, null, 2)}`;
+  return `Run this Mighty Tester handoff again with run_project_test.\n\n${JSON.stringify({ project_path: d.projectPath, handoff }, null, 2)}`;
 }
 function groups(files) {
   const by = new Map();
@@ -710,7 +710,7 @@ function runPage(r) {
         <div class="line">Review changed actions and assertions, including weakened checks. Complete-scenario capture is tester-attested, not a semantic equivalence proof.</div>
         <pre class="diff">${d.replay.proposed[s.name].diff.map(l => esc(l)).join('\n')}</pre>` : ''}
       ${own.length ?`<div class="files">${fileLinks(own)}</div>` : ''}</div>`;
-  }).join('') : `<div class="empty">No scenarios were given; Toad derived them from the goal. See the report.</div>`);
+  }).join('') : `<div class="empty">No scenarios were given; Mighty Tester derived them from the goal. See the report.</div>`);
   if (r.tab === 'receipts') body = d.files.length ? groups(d.files).map(([name, files]) => {
     const images = files.filter(f => isImage(f.path)), others = files.filter(f => !isImage(f.path));
     return `<div class="group"><h3>${name ? `<b>${esc(name)}</b>` : '<b>Run</b>'}<span>${files.length} file${files.length === 1 ? '' : 's'}</span></h3>
@@ -780,7 +780,7 @@ function render() {
   lastMain = html;
   $('#main').scrollTop = scroll;
   if (focused === 'run-filter') { const el = $('#run-filter'); el.focus(); el.setSelectionRange(caret, caret); }
-  document.title = r.view === 'home' ? 'Toad runs' : `${$('.crumbs .here')?.textContent ?? ''} · Toad`;
+  document.title = r.view === 'home' ? 'Mighty Tester runs' : `${$('.crumbs .here')?.textContent ?? ''} · Mighty Tester`;
   if (r.view === 'run' && r.tab === 'receipts') loadTexts(r);
   if (r.view === 'run' && r.file && !ui.scrolledTo) {
     const el = $$('.receipt-row').find(x => x.dataset.path === r.file) || $$('.shot').find(x => x.dataset.path === r.file);
